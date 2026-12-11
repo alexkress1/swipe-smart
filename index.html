@@ -65,6 +65,7 @@ ol.list{list-style:none;margin:0;padding:0}
 .rank{font-family:var(--mono);font-size:13px;color:var(--muted);text-align:right}
 .pro{font-family:var(--display);font-stretch:75%;font-weight:900;font-size:40px;line-height:1;font-variant-numeric:tabular-nums}
 .pro small{font-size:15px;font-weight:700;margin-left:1px}
+.pro .unit{display:block;font-family:var(--body);font-stretch:100%;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-top:2px}
 .name{font-weight:700;font-size:17px;line-height:1.2}
 .where{font-size:13.5px;color:var(--muted);margin-top:2px}
 .meta{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font-family:var(--mono);font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
@@ -116,11 +117,18 @@ ol.list{list-style:none;margin:0;padding:0}
 .plist .qty button{border:0;background:none;font-size:18px;line-height:1;cursor:pointer;color:var(--accent);padding:4px 10px;font-weight:700}
 .clear{margin-top:10px;font-size:13px}
 .dock{display:none}
+.phead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.close{display:none}
+.backdrop{display:none}
 @media (max-width:900px){
   .plate{position:fixed;left:0;right:0;bottom:0;top:auto;border-width:1px 0 0;border-radius:14px 14px 0 0;box-shadow:0 -4px 16px rgba(0,0,0,.08);z-index:5;max-height:70vh;overflow:auto;
     padding:10px max(16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));
     transform:translateY(calc(100% - 64px - env(safe-area-inset-bottom,0px)));transition:transform .25s}
   .plate.open{transform:none}
+  .plate.open .close{display:inline-flex;align-items:center;gap:4px;border:1.5px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px;cursor:pointer;color:var(--ink)}
+  .backdrop:not([hidden]){display:block;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:4}
+  .chev{display:inline-block;transition:transform .25s;color:var(--accent)}
+  .plate.open .chev{transform:rotate(180deg)}
   .dock{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;background:none;padding:4px 0 10px;cursor:pointer;font-weight:800}
   .dock .dv{font-family:var(--mono);font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
   .plate h2{font-size:26px}
@@ -152,27 +160,38 @@ footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--rule);font-si
         </div>
         <div class="row">
           <span class="lbl">Rank by</span>
-          <div class="seg" role="group" aria-label="Rank by">
-            <button id="sortRatio" aria-pressed="true">Protein per calorie</button>
-            <button id="sortProt" aria-pressed="false">Most protein</button>
-          </div>
-          <label class="row" style="gap:6px">at least
-            <select id="minP" aria-label="Minimum protein">
-              <option value="0">any</option><option value="10">10 g</option><option value="15" selected>15 g</option>
-              <option value="20">20 g</option><option value="30">30 g</option>
-            </select> protein</label>
+          <select id="sort" aria-label="Rank by">
+            <option value="ratio">Most protein per calorie</option>
+            <option value="prot">Most protein</option>
+            <option value="carbsHi">Most carbs</option>
+            <option value="carbsLo">Fewest carbs</option>
+            <option value="fatHi">Most fat</option>
+            <option value="fatLo">Fewest fat</option>
+            <option value="calLo">Fewest calories</option>
+            <option value="calHi">Most calories</option>
+          </select>
+          <button class="linkish" id="resetMacros" hidden>Reset filters</button>
         </div>
         <div class="row">
-          <span class="lbl">Macros</span>
-          <span class="range">carbs
-            <select id="minC" aria-label="Minimum carbs"><option value="0">any</option><option value="5">5 g</option><option value="10">10 g</option><option value="20">20 g</option><option value="30">30 g</option><option value="40">40 g</option><option value="60">60 g</option></select>
+          <span class="lbl">Protein</span>
+          <span class="range">
+            <select id="minP" aria-label="Minimum protein"><option value="0">any</option><option value="10">10 g</option><option value="15" selected>15 g</option><option value="20">20 g</option><option value="30">30 g</option><option value="40">40 g</option></select>
+            to
+            <select id="maxP" aria-label="Maximum protein"><option value="999">any</option><option value="10">10 g</option><option value="20">20 g</option><option value="30">30 g</option><option value="40">40 g</option><option value="60">60 g</option></select></span>
+        </div>
+        <div class="row">
+          <span class="lbl">Carbs</span>
+          <span class="range">
+            <select id="minC" aria-label="Minimum carbs"><option value="0" selected>any</option><option value="5">5 g</option><option value="10">10 g</option><option value="20">20 g</option><option value="30">30 g</option><option value="40">40 g</option><option value="60">60 g</option></select>
             to
             <select id="maxC" aria-label="Maximum carbs"><option value="999">any</option><option value="5">5 g</option><option value="10">10 g</option><option value="20">20 g</option><option value="30">30 g</option><option value="40">40 g</option><option value="60">60 g</option><option value="80">80 g</option></select></span>
-          <span class="range">fat
-            <select id="minF" aria-label="Minimum fat"><option value="0">any</option><option value="5">5 g</option><option value="10">10 g</option><option value="15">15 g</option><option value="20">20 g</option></select>
+        </div>
+        <div class="row">
+          <span class="lbl">Fat</span>
+          <span class="range">
+            <select id="minF" aria-label="Minimum fat"><option value="0" selected>any</option><option value="5">5 g</option><option value="10">10 g</option><option value="15">15 g</option><option value="20">20 g</option></select>
             to
             <select id="maxF" aria-label="Maximum fat"><option value="999">any</option><option value="5">5 g</option><option value="10">10 g</option><option value="15">15 g</option><option value="25">25 g</option><option value="35">35 g</option></select></span>
-          <button class="linkish" id="resetMacros" hidden>Reset</button>
         </div>
         <div class="row">
           <span class="lbl">Diet</span>
@@ -188,9 +207,10 @@ footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--rule);font-si
       <p class="note" id="flagNote" hidden></p>
     </main>
 
+    <div class="backdrop" id="backdrop" hidden></div>
     <aside class="plate" id="plate" aria-label="Your plate">
-      <button class="dock" id="dock" aria-expanded="false"><span>Your plate</span><span class="dv" id="dockV">0 cal · 0g P · 0g C · 0g F</span></button>
-      <h2>Your Plate</h2>
+      <button class="dock" id="dock" aria-expanded="false"><span><span class="chev" aria-hidden="true">⌃</span> Your plate</span><span class="dv" id="dockV">0 cal · 0g P · 0g C · 0g F</span></button>
+      <div class="phead"><h2>Your Plate</h2><button class="close" id="closePlate" aria-label="Close your plate">⌄ Close</button></div>
       <div class="sub">Tap <b>+</b> on any item, again to add another. One serving is OSU's standard portion.</div>
       <div class="macros">
         <div><b id="tCal">0</b><span>calories</span></div>
@@ -224,7 +244,7 @@ footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--rule);font-si
   const MEAL_ORDER = {breakfast:0,lunch:1,"lunch-2":1,dinner:2};
   const DH = new Set(["traditions-at-scott","traditions-at-kennedy","traditions-at-morrill"]);
   let D, FOOD, LOCN, MEALN;
-  const st = {date:null, loc:"halls", meal:"all", sort:"ratio", minP:15, minC:0, maxC:999, minF:0, maxF:999, diet:new Set(), q:"", shown:40, showBad:false};
+  const st = {date:null, loc:"halls", meal:"all", sort:"ratio", minP:15, maxP:999, minC:0, maxC:999, minF:0, maxF:999, diet:new Set(), q:"", shown:40, showBad:false};
   let plate = store.get("pps-plate", []);
   const goalEl = $("#goal"); goalEl.value = store.get("pps-goal", 40);
 
@@ -272,13 +292,11 @@ footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--rule);font-si
       `<optgroup label="Cafes, markets & restaurants">${others.map(l=>`<option value="${l.slug}">${esc(l.name)}</option>`).join("")}</optgroup>`;
     $("#loc").addEventListener("change",e=>{st.loc=e.target.value;buildMeals();render(true)});
     $("#meal").addEventListener("change",e=>{st.meal=e.target.value;render(true)});
-    $("#minP").addEventListener("change",e=>{st.minP=+e.target.value;render(true)});
-    const MAC={minC:0,maxC:999,minF:0,maxF:999};
+    const MAC={minP:15,maxP:999,minC:0,maxC:999,minF:0,maxF:999};
     const macroReset=()=>{$("#resetMacros").hidden=Object.keys(MAC).every(k=>st[k]===MAC[k])};
     Object.keys(MAC).forEach(k=>$("#"+k).addEventListener("change",e=>{st[k]=+e.target.value;macroReset();render(true)}));
     $("#resetMacros").addEventListener("click",()=>{Object.keys(MAC).forEach(k=>{st[k]=MAC[k];$("#"+k).value=String(MAC[k])});macroReset();render(true)});
-    $("#sortRatio").addEventListener("click",()=>setSort("ratio"));
-    $("#sortProt").addEventListener("click",()=>setSort("prot"));
+    $("#sort").addEventListener("change",e=>{st.sort=e.target.value;render(true)});
     document.querySelectorAll("[data-diet]").forEach(b=>b.addEventListener("click",()=>{
       const k=b.dataset.diet; st.diet.has(k)?st.diet.delete(k):st.diet.add(k); b.setAttribute("aria-pressed",st.diet.has(k)); render(true)}));
     let qt; $("#q").addEventListener("input",e=>{clearTimeout(qt);qt=setTimeout(()=>{st.q=e.target.value.trim().toLowerCase();render(true)},120)});
@@ -288,7 +306,18 @@ footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--rule);font-si
     buildMeals(); render(true); renderPlate();
   }
 
-  function setSort(s){st.sort=s;$("#sortRatio").setAttribute("aria-pressed",s==="ratio");$("#sortProt").setAttribute("aria-pressed",s==="prot");render(true)}
+  // What each ranking shows in the big number, and how it sorts.
+  const SORTS={
+    ratio:  {label:"protein per 100 calories", show:"p", val:f=>ratio(f), dir:-1},
+    prot:   {label:"most protein",  show:"p",   val:f=>f.p,   dir:-1},
+    carbsHi:{label:"most carbs",    show:"c",   val:f=>f.c||0, dir:-1},
+    carbsLo:{label:"fewest carbs",  show:"c",   val:f=>f.c||0, dir:1},
+    fatHi:  {label:"most fat",      show:"f",   val:f=>f.f||0, dir:-1},
+    fatLo:  {label:"fewest fat",    show:"f",   val:f=>f.f||0, dir:1},
+    calLo:  {label:"fewest calories", show:"cal", val:f=>f.cal, dir:1},
+    calHi:  {label:"most calories", show:"cal", val:f=>f.cal, dir:-1}
+  };
+  const SHOWN={p:["protein","g"],c:["carbs","g"],f:["fat","g"],cal:["cal",""]};
 
   function locOk(slug){ return st.loc==="all" || (st.loc==="halls" ? DH.has(slug) : slug===st.loc) }
 
@@ -311,7 +340,7 @@ footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--rule);font-si
       const mn=mealName(m[0],m[1]); if(st.meal!=="all" && mn!==st.meal) continue;
       const f=FOOD.get(m[4]); if(!f) continue;
       if(!f.ok){ if(!badSeen.has(f.id)&&f.cal>0){badSeen.add(f.id);bad++} if(!st.showBad||!(f.cal>0)) continue; }
-      if(f.p < st.minP) continue;
+      if(f.p < st.minP || f.p > st.maxP) continue;
       const fc=f.c||0, ff=f.f||0;
       if(fc < st.minC || fc > st.maxC || ff < st.minF || ff > st.maxF) continue;
       if(st.diet.size && ![...st.diet].every(t=>f.tags.includes(t))) continue;
@@ -321,33 +350,36 @@ footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--rule);font-si
       r.meals.add(mn); if(m[3]) r.stations.add(m[3]);
     }
     const out=[...g.values()];
-    out.sort(st.sort==="ratio" ? (a,b)=>ratio(b.f)-ratio(a.f)||b.f.p-a.f.p : (a,b)=>b.f.p-a.f.p||ratio(b.f)-ratio(a.f));
+    const S=SORTS[st.sort]||SORTS.ratio;
+    out.sort((a,b)=>S.dir*(S.val(a.f)-S.val(b.f)) || b.f.p-a.f.p);
     return {out,bad};
   }
 
   function render(reset){
     if(reset) st.shown=40;
     const {out,bad}=rows();
-    const maxR = 15; // ~15 g protein per 100 cal is the top end of real food (lean chicken breast)
+    const S=SORTS[st.sort]||SORTS.ratio, [shownName,shownUnit]=SHOWN[S.show];
+    const top=Math.max(1,...out.slice(0,st.shown).map(r=>S.show==="cal"?r.f.cal:(r.f[S.show]||0)));
+    const barPct=f=> st.sort==="ratio" ? Math.min(100,ratio(f)/15*100) : Math.min(100,(S.show==="cal"?f.cal:(f[S.show]||0))/top*100);
     const qty=new Map(plate.map(p=>[p.key,p.n||1]));
     const list=out.slice(0,st.shown).map((r,i)=>{
       const f=r.f, R=ratio(f);
       const tags=f.tags.filter(t=>["Vegetarian","Vegan","No Gluten"].includes(t)).map(t=>`<span class="tag">${t}</span>`).join(" ");
       return `<li class="item">
         <div class="rank">${i+1}</div>
-        <div class="pro">${fmt(f.p)}<small>g</small></div>
+        <div class="pro">${S.show==="cal"?Math.round(f.cal):fmt(f[S.show]||0)}<small>${shownUnit}</small><span class="unit">${shownName}</span></div>
         <div style="min-width:0">
           <div class="name">${esc(f.name)}</div>
           <div class="where">${esc(LOCN.get(r.loc)||r.loc)}${r.stations.size?" · "+esc([...r.stations].join(", ")):""} · ${esc([...r.meals].sort((a,b)=>rankMeal(a)-rankMeal(b)).join(", "))}</div>
-          <div class="meta"><span class="ratio">${fmt(R)} g per 100 cal</span><span>${fmt(f.cal)} cal</span><span>C ${fmt(f.c)} · F ${fmt(f.f)}</span>${f.serv?`<span>${esc(servLabel(f))}</span>`:""}${!f.ok?`<span class="tag bad">Numbers don't add up</span>`:""} ${tags}</div>
-          <div class="bar" aria-hidden="true"><i style="width:${Math.min(100,R/maxR*100)}%"></i></div>
+          <div class="meta"><span class="ratio">${Math.round(f.cal)} cal · P ${fmt(f.p)} · C ${fmt(f.c)} · F ${fmt(f.f)}</span>${st.sort==="ratio"?`<span>${fmt(R)} g protein per 100 cal</span>`:""}${f.serv?`<span>${esc(servLabel(f))}</span>`:""}${!f.ok?`<span class="tag bad">Numbers don't add up</span>`:""} ${tags}</div>
+          <div class="bar" aria-hidden="true"><i style="width:${barPct(f)}%"></i></div>
         </div>
         <button class="add${qty.has(r.key)?" on":""}" data-key="${r.key}" aria-label="Add ${qty.has(r.key)?"another ":""}${esc(f.name)} to plate${qty.has(r.key)?`, ${qty.get(r.key)} on plate`:""}">${qty.has(r.key)?"×"+qty.get(r.key):"+"}</button>
       </li>`}).join("");
-    $("#list").innerHTML = list || `<li class="empty">Nothing matches. Try a lower protein minimum, wider carb or fat ranges, another meal, or "Everywhere on campus".</li>`;
+    $("#list").innerHTML = list || `<li class="empty">Nothing matches. Try wider protein, carb or fat ranges, another meal, or "Everywhere on campus".</li>`;
     $("#more").hidden = out.length<=st.shown;
     const where = st.loc==="halls"?"the 3 dining halls":st.loc==="all"?"campus":LOCN.get(st.loc);
-    $("#count").innerHTML = `<span><b>${out.length}</b> items at ${esc(where)}, ${st.date===today()?"today":dayLabel(st.date)}</span><span>Ranked by ${st.sort==="ratio"?"protein per 100 calories":"grams of protein"}</span>`;
+    $("#count").innerHTML = `<span><b>${out.length}</b> items at ${esc(where)}, ${st.date===today()?"today":dayLabel(st.date)}</span><span>Ranked by ${(SORTS[st.sort]||SORTS.ratio).label}</span>`;
     const fn=$("#flagNote");
     if(bad){ fn.hidden=false; fn.innerHTML=`${st.showBad?"Showing":"Hiding"} ${bad} item${bad>1?"s":""} whose listed protein, carbs, fat and calories in OSU's data don't add up, so they can't be ranked fairly. <button class="linkish">${st.showBad?"Hide them":"Show them anyway"}</button>`}
     else fn.hidden=true;
@@ -377,7 +409,12 @@ footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--rule);font-si
   $("#plist").addEventListener("click",e=>{const b=e.target.closest("button[data-key]");if(b)addToPlate(b.dataset.key,+b.dataset.d)});
   $("#clear").addEventListener("click",()=>{plate=[];store.set("pps-plate",plate);renderPlate();if(D)render(false)});
   goalEl.addEventListener("input",()=>{store.set("pps-goal",+goalEl.value||40);renderPlate()});
-  $("#dock").addEventListener("click",()=>{const p=$("#plate");const o=!p.classList.contains("open");p.classList.toggle("open",o);$("#dock").setAttribute("aria-expanded",o)});
+  function setPlateOpen(o){$("#plate").classList.toggle("open",o);$("#dock").setAttribute("aria-expanded",o);$("#backdrop").hidden=!o}
+  $("#dock").addEventListener("click",()=>setPlateOpen(!$("#plate").classList.contains("open")));
+  $("#closePlate").addEventListener("click",()=>setPlateOpen(false));
+  $("#backdrop").addEventListener("click",()=>setPlateOpen(false));
+  document.addEventListener("keydown",e=>{if(e.key==="Escape")setPlateOpen(false)});
+  window.matchMedia("(min-width:901px)").addEventListener("change",e=>{if(e.matches)setPlateOpen(false)});
 })();
 </script>
 
