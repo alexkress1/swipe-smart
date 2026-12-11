@@ -1,0 +1,26 @@
+name: Refresh menus
+
+on:
+  schedule:
+    - cron: "17 9 * * *"   # every morning, about 4-5am Columbus time
+  workflow_dispatch:       # lets you run it by hand from the Actions tab
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python fetch_menus.py
+      - name: Save new menus
+        run: |
+          git config user.name "menu-bot"
+          git config user.email "menu-bot@users.noreply.github.com"
+          git add data.json
+          git diff --cached --quiet || git commit -m "Refresh menus $(date -u +%F)"
+          git push

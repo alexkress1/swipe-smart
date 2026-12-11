@@ -1,0 +1,346 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Protein Per Swipe</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="The highest-protein food in Ohio State dining halls today, ranked from OSU Dining's own nutrition data.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Source+Sans+3:wght@400;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* Layout: a nutrition-facts panel turned into a leaderboard. Heavy rules, one red, numbers first.
+   Desktop: filters + ranked list on the left, "Your plate" panel on the right. Phone: one column, plate docked at the bottom. */
+:root{
+  --bg:#f4f5f3; --panel:#ffffff; --ink:#141617; --muted:#5d6461; --rule:#141617; --hair:#d7dbd8;
+  --accent:#b80f2a; --accent-soft:#f6dfe3; --good:#1d7a46; --warn:#9a5b00;
+  --display:"Archivo","Arial Narrow","Helvetica Neue",Arial,sans-serif;
+  --body:"Source Sans 3","Segoe UI",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#121414; --panel:#1b1e1e; --ink:#eef0ee; --muted:#a3aaa7; --rule:#eef0ee; --hair:#323737;
+  --accent:#ff5a6e; --accent-soft:#3a1c22; --good:#5fd08f; --warn:#f0b34a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121414; --panel:#1b1e1e; --ink:#eef0ee; --muted:#a3aaa7; --rule:#eef0ee; --hair:#323737;
+  --accent:#ff5a6e; --accent-soft:#3a1c22; --good:#5fd08f; --warn:#f0b34a; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 var(--body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 120px}
+.wrap{max-width:1180px;margin:0 auto}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 24px;
+  padding-block:28px 14px;border-bottom:10px solid var(--rule)}
+h1{font-family:var(--display);font-stretch:68%;font-weight:900;font-size:clamp(44px,8vw,84px);line-height:.88;
+  letter-spacing:-.01em;margin:0;text-transform:uppercase;text-wrap:balance}
+h1 span{color:var(--accent)}
+.tagline{margin:0;max-width:34ch;color:var(--muted);font-size:15px}
+.updated{font-family:var(--mono);font-size:12px;color:var(--muted)}
+
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px;align-items:start;margin-top:18px}
+@media (max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+
+/* Filters */
+.filters{display:flex;flex-direction:column;gap:12px;padding-bottom:16px;border-bottom:3px solid var(--rule)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lbl{font-family:var(--display);font-stretch:80%;font-weight:800;text-transform:uppercase;letter-spacing:.06em;font-size:12px;color:var(--muted);min-width:64px}
+.chip{border:1.5px solid var(--ink);background:transparent;border-radius:999px;padding:5px 12px;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.chip:hover{border-color:var(--accent)}
+select,input[type=search],input[type=number]{border:1.5px solid var(--ink);background:var(--panel);border-radius:6px;padding:6px 10px;font-size:15px;min-width:0}
+input[type=search]{flex:1 1 180px}
+.seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:6px;overflow:hidden}
+.seg button{border:0;background:transparent;padding:6px 12px;font-weight:600;cursor:pointer;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
+
+/* List */
+.count{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--muted);padding-block:10px;border-bottom:1px solid var(--hair)}
+.count b{color:var(--ink)}
+ol.list{list-style:none;margin:0;padding:0}
+.item{display:grid;grid-template-columns:44px 84px minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding-block:12px;border-bottom:1px solid var(--hair)}
+.rank{font-family:var(--mono);font-size:13px;color:var(--muted);text-align:right}
+.pro{font-family:var(--display);font-stretch:75%;font-weight:900;font-size:40px;line-height:1;font-variant-numeric:tabular-nums}
+.pro small{font-size:15px;font-weight:700;margin-left:1px}
+.name{font-weight:700;font-size:17px;line-height:1.2}
+.where{font-size:13.5px;color:var(--muted);margin-top:2px}
+.meta{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font-family:var(--mono);font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.meta .ratio{color:var(--ink);font-weight:600}
+.bar{height:5px;background:var(--hair);border-radius:3px;margin-top:6px;max-width:260px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent)}
+.tag{font-family:var(--body);font-size:11.5px;font-weight:700;border:1px solid var(--hair);border-radius:4px;padding:0 5px;color:var(--muted)}
+.tag.bad{border-color:var(--warn);color:var(--warn)}
+.add{width:40px;height:40px;border-radius:50%;border:2px solid var(--ink);background:var(--panel);font-size:22px;font-weight:700;line-height:1;cursor:pointer}
+.add:hover{background:var(--ink);color:var(--bg)}
+.add.on{background:var(--accent);border-color:var(--accent);color:#fff}
+@media (max-width:520px){
+  .item{grid-template-columns:62px minmax(0,1fr) auto;gap:2px 10px}
+  .rank{display:none}
+  .pro{font-size:32px}
+}
+.empty{padding:28px 0;color:var(--muted)}
+@media (max-width:620px){
+  #days{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:calc(-1 * max(16px,env(safe-area-inset-right,0px)));padding-right:16px}
+  #days::-webkit-scrollbar{display:none}
+  .filters .lbl{min-width:0;width:100%}
+  .filters>.row:first-child{flex-wrap:nowrap;flex-direction:column;align-items:stretch;gap:6px}
+  header.top{padding-block:18px 10px}
+}
+.more{margin:16px 0;border:1.5px solid var(--ink);background:transparent;border-radius:6px;padding:8px 16px;font-weight:700;cursor:pointer}
+.note{font-size:13.5px;color:var(--muted);margin-top:18px;max-width:70ch}
+.linkish{background:none;border:0;padding:0;color:var(--accent);font-weight:700;cursor:pointer;text-decoration:underline}
+
+/* Plate: styled as a Nutrition Facts panel */
+.plate{position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px);background:var(--panel);border:2px solid var(--rule);padding:12px 14px 14px}
+.plate h2{font-family:var(--display);font-stretch:70%;font-weight:900;font-size:34px;line-height:1;margin:0 0 4px;text-transform:uppercase}
+.plate .sub{font-size:13px;color:var(--muted);border-bottom:8px solid var(--rule);padding-bottom:6px}
+.big{display:flex;justify-content:space-between;align-items:baseline;border-bottom:4px solid var(--rule);padding-block:6px}
+.big .k{font-weight:800;font-size:18px}
+.big .v{font-family:var(--display);font-stretch:75%;font-weight:900;font-size:40px;font-variant-numeric:tabular-nums}
+.line{display:flex;justify-content:space-between;border-bottom:1px solid var(--rule);padding-block:3px;font-size:15px;font-variant-numeric:tabular-nums}
+.line b{font-weight:800}
+.target{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px}
+.target input{width:76px}
+.prog{height:12px;border:1.5px solid var(--rule);margin-top:8px;position:relative}
+.prog i{display:block;height:100%;background:var(--accent);transition:width .25s}
+.prog.hit i{background:var(--good)}
+.status{font-size:14px;font-weight:700;margin-top:6px}
+.plist{list-style:none;margin:10px 0 0;padding:0;max-height:260px;overflow:auto}
+.plist li{display:flex;gap:8px;align-items:center;justify-content:space-between;font-size:14px;padding-block:5px;border-top:1px solid var(--hair)}
+.plist li span{min-width:0}
+.plist button{border:0;background:none;font-size:18px;cursor:pointer;color:var(--muted);padding:0 4px}
+.clear{margin-top:10px;font-size:13px}
+.dock{display:none}
+@media (max-width:900px){
+  .plate{position:fixed;left:0;right:0;bottom:0;top:auto;border-width:2px 0 0;z-index:5;max-height:70vh;overflow:auto;
+    padding:10px max(16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));
+    transform:translateY(calc(100% - 64px - env(safe-area-inset-bottom,0px)));transition:transform .25s}
+  .plate.open{transform:none}
+  .dock{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;background:none;padding:4px 0 10px;cursor:pointer;font-weight:800}
+  .dock .v{font-family:var(--display);font-stretch:75%;font-size:28px;font-weight:900}
+  .plate h2{font-size:26px}
+}
+footer{margin-top:40px;padding-top:12px;border-top:3px solid var(--rule);font-size:13px;color:var(--muted)}
+.loading{padding:40px 0;font-family:var(--mono);color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Protein<br>Per <span>Swipe</span></h1>
+    </div>
+    <div>
+      <p class="tagline">Every item on the Ohio State dining menus today, ranked by how much protein you get for your calories.</p>
+      <div class="updated" id="updated">Loading menus…</div>
+    </div>
+  </header>
+
+  <div class="grid">
+    <main>
+      <section class="filters" aria-label="Filters">
+        <div class="row"><span class="lbl">Day</span><div class="row" id="days"></div></div>
+        <div class="row">
+          <span class="lbl">Where</span>
+          <select id="loc" aria-label="Location"></select>
+          <select id="meal" aria-label="Meal"></select>
+        </div>
+        <div class="row">
+          <span class="lbl">Rank by</span>
+          <div class="seg" role="group" aria-label="Rank by">
+            <button id="sortRatio" aria-pressed="true">Protein per calorie</button>
+            <button id="sortProt" aria-pressed="false">Most protein</button>
+          </div>
+          <label class="row" style="gap:6px">at least
+            <select id="minP" aria-label="Minimum protein">
+              <option value="0">any</option><option value="10">10 g</option><option value="15" selected>15 g</option>
+              <option value="20">20 g</option><option value="30">30 g</option>
+            </select> protein</label>
+        </div>
+        <div class="row">
+          <span class="lbl">Diet</span>
+          <button class="chip" data-diet="Vegetarian" aria-pressed="false">Vegetarian</button>
+          <button class="chip" data-diet="Vegan" aria-pressed="false">Vegan</button>
+          <button class="chip" data-diet="No Gluten" aria-pressed="false">No gluten</button>
+          <input type="search" id="q" placeholder="Search: chicken, eggs, tofu…" aria-label="Search items">
+        </div>
+      </section>
+      <div class="count" id="count"></div>
+      <ol class="list" id="list"><li class="loading">Loading today's menus…</li></ol>
+      <button class="more" id="more" hidden>Show 40 more</button>
+      <p class="note" id="flagNote" hidden></p>
+    </main>
+
+    <aside class="plate" id="plate" aria-label="Your plate">
+      <button class="dock" id="dock" aria-expanded="false"><span>Your plate</span><span class="v" id="dockV">0 g</span></button>
+      <h2>Your Plate</h2>
+      <div class="sub">Tap <b>+</b> on any item. Totals use OSU's listed serving sizes.</div>
+      <div class="big"><span class="k">Protein</span><span class="v" id="tP">0 g</span></div>
+      <div class="line"><b>Calories</b><span id="tCal">0</span></div>
+      <div class="line"><span>Carbs</span><span id="tC">0 g</span></div>
+      <div class="line"><span>Fat</span><span id="tF">0 g</span></div>
+      <div class="line"><span>Protein per 100 cal</span><span id="tR">–</span></div>
+      <label class="target" for="goal">Goal for this meal <input type="number" id="goal" min="5" max="200" step="5" value="40"> g</label>
+      <div class="prog" id="prog"><i id="progBar" style="width:0%"></i></div>
+      <div class="status" id="status">Add items to start.</div>
+      <ul class="plist" id="plist"></ul>
+      <button class="linkish clear" id="clear" hidden>Clear plate</button>
+    </aside>
+  </div>
+
+  <footer>
+    Unofficial student project. Not affiliated with or endorsed by The Ohio State University.
+    Nutrition numbers come from OSU Dining Services' published menus and are shown exactly as listed, per OSU's serving size.
+    Portions you actually take will vary. If you have a food allergy, check with the chef or dining manager on site.
+  </footer>
+</div>
+
+<script>
+(function(){
+  const $ = s => document.querySelector(s);
+  const store = {
+    get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},
+    set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+  };
+  const MEAL_ORDER = {breakfast:0,lunch:1,"lunch-2":1,dinner:2};
+  const DH = new Set(["traditions-at-scott","traditions-at-kennedy","traditions-at-morrill"]);
+  let D, FOOD, LOCN, MEALN;
+  const st = {date:null, loc:"halls", meal:"all", sort:"ratio", minP:15, diet:new Set(), q:"", shown:40, showBad:false};
+  let plate = store.get("pps-plate", []);
+  const goalEl = $("#goal"); goalEl.value = store.get("pps-goal", 40);
+
+  const fmt = n => (n==null?"–":(Math.round(n*10)/10).toString());
+  const ratio = f => f.cal>0 ? f.p/f.cal*100 : 0;
+  const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const today = () => { try{ return new Intl.DateTimeFormat("en-CA",{timeZone:"America/New_York"}).format(new Date()) }catch(e){ return new Date().toISOString().slice(0,10) } };
+  const dayLabel = iso => { const d=new Date(iso+"T12:00:00"); return d.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"}) };
+
+  fetch("data.json").then(r=>{ if(!r.ok) throw new Error(r.status); return r.json() }).then(init).catch(()=>{
+    $("#list").innerHTML='<li class="empty">The menu data didn\'t load. Refresh the page to try again.</li>';
+    $("#updated").textContent="Menu data unavailable";
+  });
+
+  function init(data){
+    D = data; FOOD = new Map(D.foods.map(f=>[f.id,f]));
+    LOCN = new Map(D.locations.map(l=>[l.slug,l.name]));
+    MEALN = new Map(); D.locations.forEach(l=>l.meals.forEach(m=>MEALN.set(l.slug+"|"+m.slug,m.name)));
+    const t = today();
+    st.date = D.dates.includes(t) ? t : D.dates.find(d=>d>=t) || D.dates[0];
+    const g = new Date(D.generated);
+    $("#updated").textContent = "Menus updated " + g.toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
+
+    $("#days").innerHTML = D.dates.map(d=>`<button class="chip" data-date="${d}" aria-pressed="${d===st.date}">${d===t?"Today":dayLabel(d)}</button>`).join("");
+    $("#days").addEventListener("click",e=>{const b=e.target.closest("[data-date]");if(!b)return;st.date=b.dataset.date;
+      document.querySelectorAll("#days .chip").forEach(c=>c.setAttribute("aria-pressed",c===b));buildMeals();render(true)});
+
+    const halls = D.locations.filter(l=>DH.has(l.slug)).sort((a,b)=>a.name.localeCompare(b.name));
+    const others = D.locations.filter(l=>!DH.has(l.slug)).sort((a,b)=>a.name.localeCompare(b.name));
+    $("#loc").innerHTML = `<option value="halls">All 3 Traditions dining halls</option><option value="all">Everywhere on campus</option>`+
+      `<optgroup label="Dining halls">${halls.map(l=>`<option value="${l.slug}">${esc(l.name)}</option>`).join("")}</optgroup>`+
+      `<optgroup label="Cafes, markets & restaurants">${others.map(l=>`<option value="${l.slug}">${esc(l.name)}</option>`).join("")}</optgroup>`;
+    $("#loc").addEventListener("change",e=>{st.loc=e.target.value;buildMeals();render(true)});
+    $("#meal").addEventListener("change",e=>{st.meal=e.target.value;render(true)});
+    $("#minP").addEventListener("change",e=>{st.minP=+e.target.value;render(true)});
+    $("#sortRatio").addEventListener("click",()=>setSort("ratio"));
+    $("#sortProt").addEventListener("click",()=>setSort("prot"));
+    document.querySelectorAll("[data-diet]").forEach(b=>b.addEventListener("click",()=>{
+      const k=b.dataset.diet; st.diet.has(k)?st.diet.delete(k):st.diet.add(k); b.setAttribute("aria-pressed",st.diet.has(k)); render(true)}));
+    let qt; $("#q").addEventListener("input",e=>{clearTimeout(qt);qt=setTimeout(()=>{st.q=e.target.value.trim().toLowerCase();render(true)},120)});
+    $("#more").addEventListener("click",()=>{st.shown+=40;render(false)});
+    $("#list").addEventListener("click",e=>{const b=e.target.closest(".add");if(!b)return;togglePlate(b.dataset.key)});
+    $("#flagNote").addEventListener("click",e=>{if(e.target.closest(".linkish")){st.showBad=!st.showBad;render(true)}});
+    buildMeals(); render(true); renderPlate();
+  }
+
+  function setSort(s){st.sort=s;$("#sortRatio").setAttribute("aria-pressed",s==="ratio");$("#sortProt").setAttribute("aria-pressed",s==="prot");render(true)}
+
+  function locOk(slug){ return st.loc==="all" || (st.loc==="halls" ? DH.has(slug) : slug===st.loc) }
+
+  function buildMeals(){
+    const seen=new Map();
+    D.menus.forEach(m=>{ if(m[2]===st.date && locOk(m[0])){ const n=mealName(m[0],m[1]); seen.set(n,(seen.get(n)||0)) } });
+    const names=[...seen.keys()].sort((a,b)=>(rankMeal(a)-rankMeal(b))||a.localeCompare(b));
+    const sel=$("#meal"), prev=st.meal;
+    sel.innerHTML=`<option value="all">All meals</option>`+names.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join("");
+    st.meal = names.includes(prev)?prev:"all"; sel.value=st.meal;
+  }
+  function mealName(loc,slug){ const n=MEALN.get(loc+"|"+slug)||slug; return n==="All Day"?"All day":n }
+  function rankMeal(n){ const k=n.toLowerCase(); return k.startsWith("breakfast")?0:k.startsWith("lunch")?1:k.startsWith("dinner")?2:3 }
+
+  function rows(){
+    // group by food + location; collect meals & stations
+    const g=new Map(); let bad=0; const badSeen=new Set();
+    for(const m of D.menus){
+      if(m[2]!==st.date || !locOk(m[0])) continue;
+      const mn=mealName(m[0],m[1]); if(st.meal!=="all" && mn!==st.meal) continue;
+      const f=FOOD.get(m[4]); if(!f) continue;
+      if(!f.ok){ if(!badSeen.has(f.id)&&f.cal>0){badSeen.add(f.id);bad++} if(!st.showBad||!(f.cal>0)) continue; }
+      if(f.p < st.minP) continue;
+      if(st.diet.size && ![...st.diet].every(t=>f.tags.includes(t))) continue;
+      if(st.q && !f.name.toLowerCase().includes(st.q) && !(m[3]||"").toLowerCase().includes(st.q)) continue;
+      const key=f.id+"@"+m[0];
+      let r=g.get(key); if(!r){ r={key,f,loc:m[0],meals:new Set(),stations:new Set()}; g.set(key,r) }
+      r.meals.add(mn); if(m[3]) r.stations.add(m[3]);
+    }
+    const out=[...g.values()];
+    out.sort(st.sort==="ratio" ? (a,b)=>ratio(b.f)-ratio(a.f)||b.f.p-a.f.p : (a,b)=>b.f.p-a.f.p||ratio(b.f)-ratio(a.f));
+    return {out,bad};
+  }
+
+  function render(reset){
+    if(reset) st.shown=40;
+    const {out,bad}=rows();
+    const maxR = 15; // ~15 g protein per 100 cal is the top end of real food (lean chicken breast)
+    const inPlate=new Set(plate.map(p=>p.key));
+    const list=out.slice(0,st.shown).map((r,i)=>{
+      const f=r.f, R=ratio(f);
+      const tags=f.tags.filter(t=>["Vegetarian","Vegan","No Gluten"].includes(t)).map(t=>`<span class="tag">${t}</span>`).join(" ");
+      return `<li class="item">
+        <div class="rank">${i+1}</div>
+        <div class="pro">${fmt(f.p)}<small>g</small></div>
+        <div style="min-width:0">
+          <div class="name">${esc(f.name)}</div>
+          <div class="where">${esc(LOCN.get(r.loc)||r.loc)}${r.stations.size?" · "+esc([...r.stations].join(", ")):""} · ${esc([...r.meals].sort((a,b)=>rankMeal(a)-rankMeal(b)).join(", "))}</div>
+          <div class="meta"><span class="ratio">${fmt(R)} g per 100 cal</span><span>${fmt(f.cal)} cal</span><span>C ${fmt(f.c)} · F ${fmt(f.f)}</span>${f.serv?`<span>per ${esc(f.serv)}</span>`:""}${!f.ok?`<span class="tag bad">Numbers don't add up</span>`:""} ${tags}</div>
+          <div class="bar" aria-hidden="true"><i style="width:${Math.min(100,R/maxR*100)}%"></i></div>
+        </div>
+        <button class="add${inPlate.has(r.key)?" on":""}" data-key="${r.key}" aria-label="${inPlate.has(r.key)?"Remove":"Add"} ${esc(f.name)} ${inPlate.has(r.key)?"from":"to"} plate">${inPlate.has(r.key)?"✓":"+"}</button>
+      </li>`}).join("");
+    $("#list").innerHTML = list || `<li class="empty">Nothing matches. Try a lower protein minimum, another meal, or "Everywhere on campus".</li>`;
+    $("#more").hidden = out.length<=st.shown;
+    const where = st.loc==="halls"?"the 3 dining halls":st.loc==="all"?"campus":LOCN.get(st.loc);
+    $("#count").innerHTML = `<span><b>${out.length}</b> items at ${esc(where)}, ${st.date===today()?"today":dayLabel(st.date)}</span><span>Ranked by ${st.sort==="ratio"?"protein per 100 calories":"grams of protein"}</span>`;
+    const fn=$("#flagNote");
+    if(bad){ fn.hidden=false; fn.innerHTML=`${st.showBad?"Showing":"Hiding"} ${bad} item${bad>1?"s":""} whose listed protein, carbs, fat and calories in OSU's data don't add up, so they can't be ranked fairly. <button class="linkish">${st.showBad?"Hide them":"Show them anyway"}</button>`}
+    else fn.hidden=true;
+  }
+
+  function togglePlate(key){
+    const i=plate.findIndex(p=>p.key===key);
+    if(i>=0) plate.splice(i,1);
+    else { const [id,loc]=key.split("@"); const f=FOOD.get(+id); if(!f) return;
+      plate.push({key,name:f.name,loc:LOCN.get(loc)||loc,p:f.p,cal:f.cal,c:f.c||0,f:f.f||0}); }
+    store.set("pps-plate",plate); renderPlate(); render(false);
+  }
+
+  function renderPlate(){
+    const s=plate.reduce((a,p)=>({p:a.p+p.p,cal:a.cal+p.cal,c:a.c+p.c,f:a.f+p.f}),{p:0,cal:0,c:0,f:0});
+    const goal=Math.max(1,+goalEl.value||40);
+    $("#tP").textContent=fmt(s.p)+" g"; $("#dockV").textContent=fmt(s.p)+" g";
+    $("#tCal").textContent=fmt(s.cal); $("#tC").textContent=fmt(s.c)+" g"; $("#tF").textContent=fmt(s.f)+" g";
+    $("#tR").textContent= s.cal>0? fmt(s.p/s.cal*100)+" g" : "–";
+    const pct=Math.min(100,s.p/goal*100); $("#progBar").style.width=pct+"%";
+    $("#prog").classList.toggle("hit",s.p>=goal);
+    $("#status").textContent = !plate.length ? "Add items to start." : s.p>=goal ? `Goal hit: ${fmt(s.p)} g of ${goal} g.` : `${fmt(goal-s.p)} g to go.`;
+    $("#plist").innerHTML=plate.map(p=>`<li><span>${esc(p.name)} <span style="color:var(--muted)">· ${fmt(p.p)} g</span></span><button data-key="${p.key}" aria-label="Remove ${esc(p.name)}">×</button></li>`).join("");
+    $("#clear").hidden=!plate.length;
+  }
+  $("#plist").addEventListener("click",e=>{const b=e.target.closest("button[data-key]");if(b)togglePlate(b.dataset.key)});
+  $("#clear").addEventListener("click",()=>{plate=[];store.set("pps-plate",plate);renderPlate();if(D)render(false)});
+  goalEl.addEventListener("input",()=>{store.set("pps-goal",+goalEl.value||40);renderPlate()});
+  $("#dock").addEventListener("click",()=>{const p=$("#plate");const o=!p.classList.contains("open");p.classList.toggle("open",o);$("#dock").setAttribute("aria-expanded",o)});
+})();
+</script>
+
+</body></html>
