@@ -37,6 +37,24 @@ h1 span{color:var(--accent)}
 .grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px;align-items:start;margin-top:18px}
 @media (max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
 
+.ask{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:12px;margin-bottom:16px}
+.askrow{display:flex;gap:8px}
+.askrow input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:8px;padding:9px 12px;font-size:16px;background:var(--panel)}
+.askbtn{border:0;background:var(--accent);color:#fff;border-radius:8px;padding:0 18px;font-weight:700;cursor:pointer;font-size:15px}
+.askex{margin-top:8px;gap:6px}
+.askex .chip{font-size:13px;padding:4px 10px;font-weight:600}
+@media (max-width:620px){.ask .askex{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-12px;padding-right:12px}.ask .askex::-webkit-scrollbar{display:none}}
+.answer{margin-top:12px;border-top:1px solid var(--hair);padding-top:10px}
+.answer .say{font-weight:700;margin:0 0 6px}
+.answer .say small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+.answer ul{list-style:none;margin:0;padding:0}
+.answer li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:7px 0;border-top:1px solid var(--hair)}
+.answer li:first-child{border-top:0}
+.answer .an{font-weight:700;font-size:15px}
+.answer .aw{font-size:13px;color:var(--muted)}
+.answer .am{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.answer .add{width:34px;height:34px;font-size:18px;flex:none}
+.answer .acts{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px}
 /* Filters */
 .filters{display:flex;flex-direction:column;gap:12px;padding-bottom:16px;border-bottom:1px solid var(--rule)}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -151,6 +169,20 @@ footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--rule);font-si
 
   <div class="grid">
     <main>
+      <section class="ask" aria-label="Ask about today's menu">
+        <form id="askForm" class="askrow" autocomplete="off">
+          <input type="text" id="askQ" placeholder="Ask: Is there chicken today?" aria-label="Ask a question about the menus">
+          <button type="submit" class="askbtn">Ask</button>
+        </form>
+        <div class="row askex" id="askEx">
+          <button type="button" class="chip">Is there chicken today?</button>
+          <button type="button" class="chip">Most protein at Scott for dinner</button>
+          <button type="button" class="chip">Low carb lunch at Kennedy</button>
+          <button type="button" class="chip">Vegan options tomorrow</button>
+          <button type="button" class="chip">Under 400 calories with 25g protein</button>
+        </div>
+        <div class="answer" id="askA" hidden aria-live="polite"></div>
+      </section>
       <section class="filters" aria-label="Filters">
         <div class="row"><span class="lbl">Day</span><div class="row" id="days"></div></div>
         <div class="row">
@@ -415,6 +447,138 @@ footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--rule);font-si
   $("#backdrop").addEventListener("click",()=>setPlateOpen(false));
   document.addEventListener("keydown",e=>{if(e.key==="Escape")setPlateOpen(false)});
   window.matchMedia("(min-width:901px)").addEventListener("change",e=>{if(e.matches)setPlateOpen(false)});
+
+  // ---------- Ask box: answers simple questions from the menu data (keyword matching, no AI) ----------
+  const ASK_STOP=new Set(("is are was there any anything what whats which where when can could i we get find show me my the a an of for at in on "+
+    "today tonight tomorrow do does have has with some food foods option options item items dining hall halls served serving serve "+
+    "best good great most more highest high top low lowest least fewest less under below over above than and or to eat eating meal meals "+
+    "please give list near campus anywhere everywhere protein proteins carb carbs carbohydrates fat fats calorie calories cal cals kcal "+
+    "keto lean healthy healthiest grams gram g it they that this something stuff available offer offering got serving rich heavy light "+
+    "thing things something stuff whats per day week vegan vegetarian veggie gluten free gf breakfast brunch lunch dinner late night snack how much many tell about need want looking").split(" "));
+  const WEEKDAYS=["sunday","monday","tuesday","wednesday","thursday","friday","saturday"];
+  function locWords(){
+    const skip=new Set(["traditions","at","the","cafe","café","market","and","by","to","go","on","of","numbers","center","kitchen","marketplace","campus","regional"]);
+    const map=new Map();
+    D.locations.forEach(l=>l.name.toLowerCase().replace(/[^a-z0-9' ]/g," ").split(/\s+/).forEach(w=>{
+      if(w.length>3 && !skip.has(w)){ if(!map.has(w)) map.set(w,new Set()); map.get(w).add(l.slug) }
+    }));
+    return map;
+  }
+  let LOCW=null;
+  const sing=w=>w.length>4&&w.endsWith("ies")?w.slice(0,-3)+"y":w.length>3&&w.endsWith("es")&&/(ch|sh|ss|x|o)es$/.test(w)?w.slice(0,-2):w.length>3&&w.endsWith("s")&&!w.endsWith("ss")?w.slice(0,-1):w;
+
+  function parseQ(raw){
+    const q=" "+raw.toLowerCase().replace(/[’']/g,"'").replace(/[^a-z0-9.' ]/g," ").replace(/\s+/g," ")+" ";
+    const t=today(); let date=D.dates.includes(t)?t:D.dates[0], dateWord="today";
+    if(/ tomorrow /.test(q)){ const i=D.dates.indexOf(date); if(i>=0&&D.dates[i+1]){date=D.dates[i+1];dateWord="tomorrow"} }
+    WEEKDAYS.forEach((w,i)=>{ if(q.includes(" "+w+" ")||q.includes(" "+w.slice(0,3)+" ")){ const d=D.dates.find(x=>new Date(x+"T12:00:00").getDay()===i && x>=t); if(d){date=d;dateWord=d===t?"today":dayLabel(d)} } });
+    let meal=null;
+    if(/ breakfast | brunch /.test(q)) meal="breakfast"; else if(/ lunch /.test(q)) meal="lunch"; else if(/ late night /.test(q)) meal="late"; else if(/ dinner | tonight /.test(q)) meal="dinner";
+    LOCW=LOCW||locWords(); let locs=null, locLabel=null;
+    for(const [w,set] of LOCW){ if(q.includes(" "+w+" ")||q.includes(" "+w+"'s ")){ locs=locs||new Set(); set.forEach(x=>locs.add(x)); } }
+    if(locs){ locLabel=[...locs].map(x=>LOCN.get(x)).join(" / ") }
+    const anywhere=/ (anywhere|everywhere|campus|cafe|cafes|market) /.test(q);
+    const diet=[]; if(/ vegan /.test(q)) diet.push("Vegan"); else if(/ vegetarian | veggie /.test(q)) diet.push("Vegetarian"); if(/ gluten free | gf | no gluten /.test(q)) diet.push("No Gluten");
+    const lim={};
+    const num=(re)=>{const m=q.match(re);return m?+m[1]:null};
+    let v;
+    if((v=num(/(?:under|below|less than|max|at most|<)\s*(\d+)\s*(?:cal|calories|kcal)/))!=null) lim.maxCal=v;
+    if((v=num(/(?:over|above|more than|at least|min|>)\s*(\d+)\s*(?:cal|calories|kcal)/))!=null) lim.minCal=v;
+    for(const [k,words] of [["p","protein"],["c","carbs?|carbohydrates"],["f","fats?"]]){
+      let m=q.match(new RegExp("(?:under|below|less than|max|at most|<)\\s*(\\d+)\\s*g?\\s*(?:of\\s*)?(?:"+words+")")); if(m) lim["max"+k]=+m[1];
+      m=q.match(new RegExp("(?:over|above|more than|at least|min|>)\\s*(\\d+)\\s*g?\\s*(?:of\\s*)?(?:"+words+")")); if(m) lim["min"+k]=+m[1];
+      m=q.match(new RegExp(" (\\d+)\\s*g?\\s*(?:of\\s*)?(?:"+words+") ")); if(m && lim["min"+k]==null && lim["max"+k]==null) lim["min"+k]=+m[1];
+    }
+    let sort="prot";
+    if(/ (low|lowest|least|fewest|less|no) carb| keto /.test(q)) sort="carbsLo";
+    else if(/ (high|most|lots of|highest) carb/.test(q)) sort="carbsHi";
+    else if(/ (low|lowest|least|fewest|less) fat/.test(q)) sort="fatLo";
+    else if(/ (low|lowest|least|fewest|less) cal| light /.test(q)) sort="calLo";
+    else if(/ protein per cal| lean /.test(q)) sort="ratio";
+    // food words = what's left
+    const locTokens=new Set(LOCW.keys());
+    const words=q.trim().split(" ").filter(w=>w && !ASK_STOP.has(w) && !/^\d/.test(w) && !locTokens.has(w.replace(/'s$/,"")) && !WEEKDAYS.includes(w) && !WEEKDAYS.some(d=>d.slice(0,3)===w)).map(w=>sing(w.replace(/'s$/,"")));
+    return {date,dateWord,meal,locs,locLabel,anywhere,diet,lim,sort,words};
+  }
+
+  function findItems(P,scope,useStation){
+    const g=new Map();
+    for(const m of D.menus){
+      if(m[2]!==P.date) continue;
+      if(scope==="locs" && !P.locs.has(m[0])) continue;
+      if(scope==="halls" && !DH.has(m[0])) continue;
+      const mn=mealName(m[0],m[1]);
+      if(P.meal){ const k=mn.toLowerCase(); if(!k.includes(P.meal) && !k.startsWith("all")) continue; }
+      const f=FOOD.get(m[4]); if(!f || !f.ok) continue;
+      if(P.diet.length && !P.diet.every(t=>f.tags.includes(t))) continue;
+      const L=P.lim;
+      if(L.maxCal!=null&&f.cal>L.maxCal || L.minCal!=null&&f.cal<L.minCal) continue;
+      if(L.minp!=null&&f.p<L.minp || L.maxp!=null&&f.p>L.maxp || L.minc!=null&&(f.c||0)<L.minc || L.maxc!=null&&(f.c||0)>L.maxc || L.minf!=null&&(f.f||0)<L.minf || L.maxf!=null&&(f.f||0)>L.maxf) continue;
+      if(P.words.length){ const hay=(useStation?(f.name+" "+(m[3]||"")):f.name).toLowerCase(); if(!P.words.every(w=>hay.includes(w))) continue; }
+      const key=f.id+"@"+m[0];
+      let r=g.get(key); if(!r){ r={key,f,loc:m[0],meals:new Set()}; g.set(key,r) }
+      r.meals.add(mn);
+    }
+    const out=[...g.values()]; const S=SORTS[P.sort]||SORTS.prot;
+    out.sort((a,b)=>S.dir*(S.val(a.f)-S.val(b.f)) || b.f.p-a.f.p);
+    return out;
+  }
+
+  let lastAsk=null;
+  function answer(raw){
+    const box=$("#askA"); box.hidden=false;
+    if(!D){ box.innerHTML='<p class="say">The menus are still loading. Try again in a second.</p>'; return }
+    const P=parseQ(raw);
+    let scope=P.locs?"locs":(P.anywhere?"all":"halls");
+    let res=findItems(P,scope), widened=false;
+    if(!res.length && scope==="halls"){ const r2=findItems(P,"all"); if(r2.length){res=r2;scope="all";widened=true} }
+    if(!res.length && P.words.length){ res=findItems(P,scope==="halls"?"all":scope,true); if(res.length&&scope==="halls"){scope="all";widened=true} }
+    const where=scope==="locs"?P.locLabel:scope==="halls"?"the dining halls":"campus";
+    const atWhere=scope==="all"?"on campus":"at "+esc(where);
+    const when=P.dateWord==="today"?"today":P.dateWord==="tomorrow"?"tomorrow":"on "+P.dateWord;
+    const mealTxt=P.meal?(P.meal==="late"?" for late night":" for "+P.meal):"";
+    const dietTxt=P.diet.length?P.diet.map(d=>d==="No Gluten"?"gluten-free":d.toLowerCase()).join(", ")+" ":"";
+    const what=P.words.length?`"${esc(P.words.join(" "))}"`:"items";
+    lastAsk={P,scope};
+    let html="";
+    if(!res.length){
+      let other="";
+      if(P.words.length){
+        const days=D.dates.filter(d=>d!==P.date && findItems({...P,date:d},scope==="locs"?"locs":"all").length);
+        if(days.length) other=` It shows up ${days.slice(0,3).map(d=>d===today()?"today":dayLabel(d)).join(", ")}.`;
+      }
+      html=`<p class="say">No, I don't see ${what} ${atWhere} ${when}${mealTxt}.${other}<small>I match words against the menu, so try a simpler word (like "chicken" instead of "grilled chicken sandwich") or ask about everywhere on campus.</small></p>`;
+    } else {
+      const S=SORTS[P.sort]||SORTS.prot;
+      const lead=P.words.length?`Yes, ${res.length} item${res.length>1?"s":""} with ${what} ${atWhere} ${when}${mealTxt}.`
+                                :`${res.length} ${dietTxt}item${res.length>1?"s":""} ${atWhere} ${when}${mealTxt}.`;
+      html=`<p class="say">${lead}<small>${widened?"Nothing at the 3 dining halls, so this is from the rest of campus. ":""}Showing ${Math.min(5,res.length)}, ${S.label} first.</small></p><ul>`+
+        res.slice(0,5).map(r=>{const f=r.f;return `<li><div style="min-width:0"><div class="an">${esc(f.name)}</div>
+          <div class="aw">${esc(LOCN.get(r.loc)||r.loc)} · ${esc([...r.meals].sort((a,b)=>rankMeal(a)-rankMeal(b)).join(", "))}</div>
+          <div class="am">${Math.round(f.cal)} cal · P ${fmt(f.p)} · C ${fmt(f.c)} · F ${fmt(f.f)} · ${esc(servLabel(f))}</div></div>
+          <button class="add" data-key="${r.key}" aria-label="Add ${esc(f.name)} to plate">+</button></li>`}).join("")+`</ul>`;
+      if(res.length>5 || P.words.length) html+=`<div class="acts"><button type="button" class="linkish" id="askShow">Show ${res.length>5?"all "+res.length:"these"} in the list below</button></div>`;
+    }
+    box.innerHTML=html;
+    try{ window.goatcounter && window.goatcounter.count && window.goatcounter.count({path:"ask",title:"Asked a question",event:true}) }catch(e){}
+  }
+  $("#askForm").addEventListener("submit",e=>{e.preventDefault();const v=$("#askQ").value.trim();if(v)answer(v)});
+  $("#askEx").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;$("#askQ").value=b.textContent;answer(b.textContent)});
+  $("#askA").addEventListener("click",e=>{
+    const a=e.target.closest(".add"); if(a){ addToPlate(a.dataset.key,1); a.textContent="✓"; return }
+    if(e.target.closest("#askShow") && lastAsk){
+      const {P,scope}=lastAsk;
+      st.date=P.date; document.querySelectorAll("#days .chip").forEach(c=>c.setAttribute("aria-pressed",c.dataset.date===st.date));
+      st.loc = scope==="locs" ? (P.locs.size===1?[...P.locs][0]:"all") : scope; $("#loc").value=st.loc;
+      buildMeals();
+      if(P.meal){ const opt=[...$("#meal").options].find(o=>o.value.toLowerCase().includes(P.meal)); if(opt){st.meal=opt.value;$("#meal").value=opt.value} }
+      st.q=P.words.join(" "); $("#q").value=st.q;
+      st.sort=P.sort; $("#sort").value=st.sort;
+      st.minP=0; $("#minP").value="0";
+      st.diet=new Set(P.diet); document.querySelectorAll("[data-diet]").forEach(b=>b.setAttribute("aria-pressed",st.diet.has(b.dataset.diet)));
+      render(true); document.querySelector(".count").scrollIntoView({behavior:"smooth",block:"start"});
+    }
+  });
 })();
 </script>
 
