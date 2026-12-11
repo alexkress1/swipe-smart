@@ -2,6 +2,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Swipe Smart</title>
+<script data-goatcounter="https://swipesmart.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="Calories, protein, carbs and fat for every item in Ohio State dining halls today, from OSU Dining's own nutrition data.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -357,6 +358,7 @@ footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--rule);font-si
     if(i>=0){ plate[i].n=(plate[i].n||1)+d; if(plate[i].n<=0) plate.splice(i,1); }
     else if(d>0){ const [id,loc]=key.split("@"); const f=FOOD.get(+id); if(!f) return;
       plate.push({key,n:1,name:f.name,loc:LOCN.get(loc)||loc,p:f.p,cal:f.cal,c:f.c||0,f:f.f||0}); }
+    if(d>0){ try{ window.goatcounter && window.goatcounter.count && window.goatcounter.count({path:"add-to-plate",title:"Added item to plate",event:true}) }catch(e){} }
     store.set("pps-plate",plate); renderPlate(); if(D) render(false);
   }
 
