@@ -54,6 +54,7 @@ def main():
 
     locations, foods, menus = [], [], []
     food_index = {}  # (nutrislice id, serving, nutrition) -> our id
+    ingredients = {}  # our id -> ingredient list text (loaded by the page only when asked)
 
     for s in schools:
         meals = [{"slug": m["slug"], "name": m["name"]} for m in s.get("active_menu_types", [])]
@@ -98,6 +99,9 @@ def main():
                                 "fib": num(n.get("g_fiber")), "sug": num(n.get("g_sugar")), "na": num(n.get("mg_sodium")),
                                 "ok": numbers_add_up(cal, p, c, f),
                             })
+                            ing = " ".join((fd.get("ingredients") or "").split())
+                            if ing:
+                                ingredients[food_index[key]] = ing[:700] + ("…" if len(ing) > 700 else "")
                         menus.append([s["slug"], m["slug"], date, station, food_index[key]])
                 time.sleep(0.2)
 
@@ -109,6 +113,9 @@ def main():
     }
     with open("data.json", "w", encoding="utf-8") as fh:
         json.dump(out, fh, separators=(",", ":"), ensure_ascii=False)
+    with open("ingredients.json", "w", encoding="utf-8") as fh:
+        json.dump(ingredients, fh, separators=(",", ":"), ensure_ascii=False)
+    print(f"{len(ingredients)} ingredient lists")
     print(f"{len(locations)} locations, {len(foods)} foods, {len(menus)} menu rows, dates {dates[:1]}..{dates[-1:]}")
 
 

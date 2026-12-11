@@ -21,6 +21,6 @@ jobs:
         run: |
           git config user.name "menu-bot"
           git config user.email "menu-bot@users.noreply.github.com"
-          git add data.json
+          git add data.json ingredients.json
           git diff --cached --quiet || git commit -m "Refresh menus $(date -u +%F)"
           git push
