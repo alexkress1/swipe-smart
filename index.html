@@ -198,6 +198,8 @@ footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--rule);font-si
           <span class="lbl">Rank by</span>
           <select id="sort" aria-label="Rank by">
             <option value="ratio">Most protein per calorie</option>
+            <option value="carbsRatio">Most carbs per calorie</option>
+            <option value="fatRatio">Most fat per calorie</option>
             <option value="prot">Most protein</option>
             <option value="carbsHi">Most carbs</option>
             <option value="carbsLo">Fewest carbs</option>
@@ -344,7 +346,9 @@ footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--rule);font-si
 
   // What each ranking shows in the big number, and how it sorts.
   const SORTS={
-    ratio:  {label:"protein per 100 calories", show:"p", val:f=>ratio(f), dir:-1},
+    ratio:  {label:"protein per 100 calories", show:"p", val:f=>ratio(f), dir:-1, per:"protein"},
+    carbsRatio:{label:"carbs per 100 calories", show:"c", val:f=>f.cal>0?(f.c||0)/f.cal*100:0, dir:-1, per:"carbs"},
+    fatRatio:  {label:"fat per 100 calories",   show:"f", val:f=>f.cal>0?(f.f||0)/f.cal*100:0, dir:-1, per:"fat"},
     prot:   {label:"most protein",  show:"p",   val:f=>f.p,   dir:-1},
     carbsHi:{label:"most carbs",    show:"c",   val:f=>f.c||0, dir:-1},
     carbsLo:{label:"fewest carbs",  show:"c",   val:f=>f.c||0, dir:1},
@@ -396,7 +400,8 @@ footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--rule);font-si
     const {out,bad}=rows();
     const S=SORTS[st.sort]||SORTS.ratio, [shownName,shownUnit]=SHOWN[S.show];
     const top=Math.max(1,...out.slice(0,st.shown).map(r=>S.show==="cal"?r.f.cal:(r.f[S.show]||0)));
-    const barPct=f=> st.sort==="ratio" ? Math.min(100,ratio(f)/15*100) : Math.min(100,(S.show==="cal"?f.cal:(f[S.show]||0))/top*100);
+    const topR=Math.max(0.001,...out.slice(0,st.shown).map(r=>S.val(r.f)));
+    const barPct=f=> st.sort==="ratio" ? Math.min(100,ratio(f)/15*100) : S.per ? Math.min(100,S.val(f)/topR*100) : Math.min(100,(S.show==="cal"?f.cal:(f[S.show]||0))/top*100);
     const qty=new Map(plate.map(p=>[p.key,p.n||1]));
     const list=out.slice(0,st.shown).map((r,i)=>{
       const f=r.f, R=ratio(f);
@@ -407,7 +412,7 @@ footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--rule);font-si
         <div style="min-width:0">
           <div class="name">${esc(f.name)}</div>
           <div class="where">${esc(LOCN.get(r.loc)||r.loc)}${r.stations.size?" · "+esc([...r.stations].join(", ")):""} · ${esc([...r.meals].sort((a,b)=>rankMeal(a)-rankMeal(b)).join(", "))}</div>
-          <div class="meta"><span class="ratio">${Math.round(f.cal)} cal · P ${fmt(f.p)} · C ${fmt(f.c)} · F ${fmt(f.f)}</span>${st.sort==="ratio"?`<span>${fmt(R)} g protein per 100 cal</span>`:""}${f.serv?`<span>${esc(servLabel(f))}</span>`:""}${!f.ok?`<span class="tag bad">Numbers don't add up</span>`:""} ${tags}</div>
+          <div class="meta"><span class="ratio">${Math.round(f.cal)} cal · P ${fmt(f.p)} · C ${fmt(f.c)} · F ${fmt(f.f)}</span>${S.per?`<span>${fmt(S.val(f))} g ${S.per} per 100 cal</span>`:""}${f.serv?`<span>${esc(servLabel(f))}</span>`:""}${!f.ok?`<span class="tag bad">Numbers don't add up</span>`:""} ${tags}</div>
           <div class="bar" aria-hidden="true"><i style="width:${barPct(f)}%"></i></div>
         </div>
         <button class="add${qty.has(r.key)?" on":""}" data-key="${r.key}" aria-label="Add ${qty.has(r.key)?"another ":""}${esc(f.name)} to plate${qty.has(r.key)?`, ${qty.get(r.key)} on plate`:""}">${qty.has(r.key)?"×"+qty.get(r.key):"+"}</button>
