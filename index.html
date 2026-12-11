@@ -21,7 +21,7 @@
 
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font:16px/1.45 var(--body);
-  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 120px}
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 calc(150px + env(safe-area-inset-bottom,0px))}
 .wrap{max-width:1180px;margin:0 auto}
 button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
@@ -141,8 +141,12 @@ ol.list{list-style:none;margin:0;padding:0}
 @media (max-width:900px){
   .plate{position:fixed;left:0;right:0;bottom:0;top:auto;border-width:1px 0 0;border-radius:14px 14px 0 0;box-shadow:0 -4px 16px rgba(0,0,0,.08);z-index:5;max-height:70vh;overflow:auto;
     padding:10px max(16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));
-    transform:translateY(calc(100% - 64px - env(safe-area-inset-bottom,0px)));transition:transform .25s}
-  .plate.open{transform:none}
+    }
+  /* Collapsed: only the summary bar shows, sitting above the phone's toolbar and home bar. */
+  .plate:not(.open)>:not(.dock){display:none}
+  .plate:not(.open){padding-top:8px}
+  .plate.open{animation:plateUp .2s ease-out}
+  @keyframes plateUp{from{transform:translateY(40px);opacity:.6}to{transform:none;opacity:1}}
   .plate.open .close{display:inline-flex;align-items:center;gap:4px;border:1.5px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px;cursor:pointer;color:var(--ink)}
   .backdrop:not([hidden]){display:block;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:4}
   .chev{display:inline-block;transition:transform .25s;color:var(--accent)}
