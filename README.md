@@ -1,6 +1,6 @@
-# Protein Per Swipe
+# Swipe Smart
 
-Ranks every item on today's Ohio State dining menus by protein, using OSU Dining's own nutrition data (via Nutrislice).
+Shows calories, protein, carbs and fat for every item on today's Ohio State dining menus, ranked and filterable, using OSU Dining's own nutrition data (via Nutrislice).
 Unofficial: not affiliated with or endorsed by The Ohio State University.
 
 ## How it works

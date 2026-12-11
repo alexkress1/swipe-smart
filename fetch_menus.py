@@ -18,7 +18,7 @@ DAYS_AHEAD = 7
 def get(url, tries=3):
     for i in range(tries):
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": "ProteinPerSwipe/1.0"})
+            req = urllib.request.Request(url, headers={"User-Agent": "SwipeSmart/1.0"})
             with urllib.request.urlopen(req, timeout=30) as r:
                 return json.load(r)
         except Exception:
