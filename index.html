@@ -11,18 +11,12 @@
 /* Layout: a nutrition-facts panel turned into a leaderboard. Heavy rules, one red, numbers first.
    Desktop: filters + ranked list on the left, "Your plate" panel on the right. Phone: one column, plate docked at the bottom. */
 :root{
-  --bg:#f4f5f3; --panel:#ffffff; --ink:#141617; --muted:#5d6461; --rule:#141617; --hair:#d7dbd8;
+  --bg:#f7f7f5; --panel:#ffffff; --ink:#1f2422; --muted:#5d6461; --rule:#cfd4d1; --hair:#e3e6e4; --line:#c3c9c5;
   --accent:#b80f2a; --accent-soft:#f6dfe3; --good:#1d7a46; --warn:#9a5b00;
   --display:"Archivo","Arial Narrow","Helvetica Neue",Arial,sans-serif;
   --body:"Source Sans 3","Segoe UI",system-ui,sans-serif;
   --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#121414; --panel:#1b1e1e; --ink:#eef0ee; --muted:#a3aaa7; --rule:#eef0ee; --hair:#323737;
-  --accent:#ff5a6e; --accent-soft:#3a1c22; --good:#5fd08f; --warn:#f0b34a; color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#121414; --panel:#1b1e1e; --ink:#eef0ee; --muted:#a3aaa7; --rule:#eef0ee; --hair:#323737;
-  --accent:#ff5a6e; --accent-soft:#3a1c22; --good:#5fd08f; --warn:#f0b34a; color-scheme:dark}
 
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font:16px/1.45 var(--body);
@@ -32,7 +26,7 @@ button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 
 header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 24px;
-  padding-block:28px 14px;border-bottom:10px solid var(--rule)}
+  padding-block:28px 14px;border-bottom:4px solid var(--accent)}
 h1{font-family:var(--display);font-stretch:68%;font-weight:900;font-size:clamp(44px,8vw,84px);line-height:.88;
   letter-spacing:-.01em;margin:0;text-transform:uppercase;text-wrap:balance}
 h1 span{color:var(--accent)}
@@ -43,15 +37,15 @@ h1 span{color:var(--accent)}
 @media (max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
 
 /* Filters */
-.filters{display:flex;flex-direction:column;gap:12px;padding-bottom:16px;border-bottom:3px solid var(--rule)}
+.filters{display:flex;flex-direction:column;gap:12px;padding-bottom:16px;border-bottom:1px solid var(--rule)}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .lbl{font-family:var(--display);font-stretch:80%;font-weight:800;text-transform:uppercase;letter-spacing:.06em;font-size:12px;color:var(--muted);min-width:64px}
-.chip{border:1.5px solid var(--ink);background:transparent;border-radius:999px;padding:5px 12px;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
-.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.chip{border:1.5px solid var(--line);background:transparent;border-radius:999px;padding:5px 12px;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+.chip[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
 .chip:hover{border-color:var(--accent)}
-select,input[type=search],input[type=number]{border:1.5px solid var(--ink);background:var(--panel);border-radius:6px;padding:6px 10px;font-size:15px;min-width:0}
+select,input[type=search],input[type=number]{border:1.5px solid var(--line);background:var(--panel);border-radius:6px;padding:6px 10px;font-size:15px;min-width:0}
 input[type=search]{flex:1 1 180px}
-.seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:6px;overflow:hidden}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:6px;overflow:hidden}
 .seg button{border:0;background:transparent;padding:6px 12px;font-weight:600;cursor:pointer;font-size:14px}
 .seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
 
@@ -71,8 +65,8 @@ ol.list{list-style:none;margin:0;padding:0}
 .bar i{display:block;height:100%;background:var(--accent)}
 .tag{font-family:var(--body);font-size:11.5px;font-weight:700;border:1px solid var(--hair);border-radius:4px;padding:0 5px;color:var(--muted)}
 .tag.bad{border-color:var(--warn);color:var(--warn)}
-.add{width:40px;height:40px;border-radius:50%;border:2px solid var(--ink);background:var(--panel);font-size:22px;font-weight:700;line-height:1;cursor:pointer}
-.add:hover{background:var(--ink);color:var(--bg)}
+.add{width:40px;height:40px;border-radius:50%;border:2px solid var(--line);color:var(--accent);background:var(--panel);font-size:22px;font-weight:700;line-height:1;cursor:pointer}
+.add:hover{background:var(--accent-soft);border-color:var(--accent)}
 .add.on{background:var(--accent);border-color:var(--accent);color:#fff}
 @media (max-width:520px){
   .item{grid-template-columns:62px minmax(0,1fr) auto;gap:2px 10px}
@@ -87,22 +81,22 @@ ol.list{list-style:none;margin:0;padding:0}
   .filters>.row:first-child{flex-wrap:nowrap;flex-direction:column;align-items:stretch;gap:6px}
   header.top{padding-block:18px 10px}
 }
-.more{margin:16px 0;border:1.5px solid var(--ink);background:transparent;border-radius:6px;padding:8px 16px;font-weight:700;cursor:pointer}
+.more{margin:16px 0;border:1.5px solid var(--line);background:transparent;border-radius:6px;padding:8px 16px;font-weight:700;cursor:pointer}
 .note{font-size:13.5px;color:var(--muted);margin-top:18px;max-width:70ch}
 .linkish{background:none;border:0;padding:0;color:var(--accent);font-weight:700;cursor:pointer;text-decoration:underline}
 
 /* Plate: styled as a Nutrition Facts panel */
-.plate{position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px);background:var(--panel);border:2px solid var(--rule);padding:12px 14px 14px}
+.plate{position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px);background:var(--panel);border:1px solid var(--rule);border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.05);padding:12px 14px 14px}
 .plate h2{font-family:var(--display);font-stretch:70%;font-weight:900;font-size:34px;line-height:1;margin:0 0 4px;text-transform:uppercase}
-.plate .sub{font-size:13px;color:var(--muted);border-bottom:8px solid var(--rule);padding-bottom:6px}
-.big{display:flex;justify-content:space-between;align-items:baseline;border-bottom:4px solid var(--rule);padding-block:6px}
+.plate .sub{font-size:13px;color:var(--muted);border-bottom:3px solid var(--accent);padding-bottom:6px}
+.big{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--rule);padding-block:6px}
 .big .k{font-weight:800;font-size:18px}
 .big .v{font-family:var(--display);font-stretch:75%;font-weight:900;font-size:40px;font-variant-numeric:tabular-nums}
 .line{display:flex;justify-content:space-between;border-bottom:1px solid var(--rule);padding-block:3px;font-size:15px;font-variant-numeric:tabular-nums}
 .line b{font-weight:800}
 .target{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px}
 .target input{width:76px}
-.prog{height:12px;border:1.5px solid var(--rule);margin-top:8px;position:relative}
+.prog{height:12px;border-radius:6px;overflow:hidden;background:var(--hair);margin-top:8px;position:relative}
 .prog i{display:block;height:100%;background:var(--accent);transition:width .25s}
 .prog.hit i{background:var(--good)}
 .status{font-size:14px;font-weight:700;margin-top:6px}
@@ -113,7 +107,7 @@ ol.list{list-style:none;margin:0;padding:0}
 .clear{margin-top:10px;font-size:13px}
 .dock{display:none}
 @media (max-width:900px){
-  .plate{position:fixed;left:0;right:0;bottom:0;top:auto;border-width:2px 0 0;z-index:5;max-height:70vh;overflow:auto;
+  .plate{position:fixed;left:0;right:0;bottom:0;top:auto;border-width:1px 0 0;border-radius:14px 14px 0 0;box-shadow:0 -4px 16px rgba(0,0,0,.08);z-index:5;max-height:70vh;overflow:auto;
     padding:10px max(16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));
     transform:translateY(calc(100% - 64px - env(safe-area-inset-bottom,0px)));transition:transform .25s}
   .plate.open{transform:none}
@@ -121,7 +115,7 @@ ol.list{list-style:none;margin:0;padding:0}
   .dock .v{font-family:var(--display);font-stretch:75%;font-size:28px;font-weight:900}
   .plate h2{font-size:26px}
 }
-footer{margin-top:40px;padding-top:12px;border-top:3px solid var(--rule);font-size:13px;color:var(--muted)}
+footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--rule);font-size:13px;color:var(--muted)}
 .loading{padding:40px 0;font-family:var(--mono);color:var(--muted)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -157,6 +151,20 @@ footer{margin-top:40px;padding-top:12px;border-top:3px solid var(--rule);font-si
               <option value="0">any</option><option value="10">10 g</option><option value="15" selected>15 g</option>
               <option value="20">20 g</option><option value="30">30 g</option>
             </select> protein</label>
+        </div>
+        <div class="row">
+          <span class="lbl">Macros</span>
+          <label class="row" style="gap:6px">carbs
+            <select id="maxC" aria-label="Maximum carbs">
+              <option value="999">any</option><option value="5">under 5 g</option><option value="10">under 10 g</option>
+              <option value="20">under 20 g</option><option value="40">under 40 g</option><option value="60">under 60 g</option>
+            </select></label>
+          <label class="row" style="gap:6px">fat
+            <select id="maxF" aria-label="Maximum fat">
+              <option value="999">any</option><option value="5">under 5 g</option><option value="10">under 10 g</option>
+              <option value="15">under 15 g</option><option value="25">under 25 g</option>
+            </select></label>
+          <button class="linkish" id="resetMacros" hidden>Reset</button>
         </div>
         <div class="row">
           <span class="lbl">Diet</span>
@@ -206,7 +214,7 @@ footer{margin-top:40px;padding-top:12px;border-top:3px solid var(--rule);font-si
   const MEAL_ORDER = {breakfast:0,lunch:1,"lunch-2":1,dinner:2};
   const DH = new Set(["traditions-at-scott","traditions-at-kennedy","traditions-at-morrill"]);
   let D, FOOD, LOCN, MEALN;
-  const st = {date:null, loc:"halls", meal:"all", sort:"ratio", minP:15, diet:new Set(), q:"", shown:40, showBad:false};
+  const st = {date:null, loc:"halls", meal:"all", sort:"ratio", minP:15, maxC:999, maxF:999, diet:new Set(), q:"", shown:40, showBad:false};
   let plate = store.get("pps-plate", []);
   const goalEl = $("#goal"); goalEl.value = store.get("pps-goal", 40);
 
@@ -242,6 +250,10 @@ footer{margin-top:40px;padding-top:12px;border-top:3px solid var(--rule);font-si
     $("#loc").addEventListener("change",e=>{st.loc=e.target.value;buildMeals();render(true)});
     $("#meal").addEventListener("change",e=>{st.meal=e.target.value;render(true)});
     $("#minP").addEventListener("change",e=>{st.minP=+e.target.value;render(true)});
+    const macroReset=()=>{$("#resetMacros").hidden=st.maxC===999&&st.maxF===999};
+    $("#maxC").addEventListener("change",e=>{st.maxC=+e.target.value;macroReset();render(true)});
+    $("#maxF").addEventListener("change",e=>{st.maxF=+e.target.value;macroReset();render(true)});
+    $("#resetMacros").addEventListener("click",()=>{st.maxC=st.maxF=999;$("#maxC").value=$("#maxF").value="999";macroReset();render(true)});
     $("#sortRatio").addEventListener("click",()=>setSort("ratio"));
     $("#sortProt").addEventListener("click",()=>setSort("prot"));
     document.querySelectorAll("[data-diet]").forEach(b=>b.addEventListener("click",()=>{
@@ -277,6 +289,7 @@ footer{margin-top:40px;padding-top:12px;border-top:3px solid var(--rule);font-si
       const f=FOOD.get(m[4]); if(!f) continue;
       if(!f.ok){ if(!badSeen.has(f.id)&&f.cal>0){badSeen.add(f.id);bad++} if(!st.showBad||!(f.cal>0)) continue; }
       if(f.p < st.minP) continue;
+      if((f.c||0) >= st.maxC || (f.f||0) >= st.maxF) continue;
       if(st.diet.size && ![...st.diet].every(t=>f.tags.includes(t))) continue;
       if(st.q && !f.name.toLowerCase().includes(st.q) && !(m[3]||"").toLowerCase().includes(st.q)) continue;
       const key=f.id+"@"+m[0];
@@ -307,7 +320,7 @@ footer{margin-top:40px;padding-top:12px;border-top:3px solid var(--rule);font-si
         </div>
         <button class="add${inPlate.has(r.key)?" on":""}" data-key="${r.key}" aria-label="${inPlate.has(r.key)?"Remove":"Add"} ${esc(f.name)} ${inPlate.has(r.key)?"from":"to"} plate">${inPlate.has(r.key)?"✓":"+"}</button>
       </li>`}).join("");
-    $("#list").innerHTML = list || `<li class="empty">Nothing matches. Try a lower protein minimum, another meal, or "Everywhere on campus".</li>`;
+    $("#list").innerHTML = list || `<li class="empty">Nothing matches. Try a lower protein minimum, looser carb or fat limits, another meal, or "Everywhere on campus".</li>`;
     $("#more").hidden = out.length<=st.shown;
     const where = st.loc==="halls"?"the 3 dining halls":st.loc==="all"?"campus":LOCN.get(st.loc);
     $("#count").innerHTML = `<span><b>${out.length}</b> items at ${esc(where)}, ${st.date===today()?"today":dayLabel(st.date)}</span><span>Ranked by ${st.sort==="ratio"?"protein per 100 calories":"grams of protein"}</span>`;
