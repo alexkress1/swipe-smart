@@ -45,6 +45,13 @@ h1 span{color:var(--accent)}
 .chip:hover{border-color:var(--accent)}
 select,input[type=search],input[type=number]{border:1.5px solid var(--line);background:var(--panel);border-radius:6px;padding:6px 10px;font-size:15px;min-width:0}
 input[type=search]{flex:1 1 180px}
+.range{display:inline-flex;align-items:center;gap:6px;margin-right:6px}
+.macros{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding-block:10px;border-bottom:2px solid var(--rule)}
+.macros div{background:var(--bg);border-radius:8px;padding:6px 4px;text-align:center}
+.macros b{display:block;font-family:var(--display);font-stretch:75%;font-weight:900;font-size:26px;line-height:1.05;font-variant-numeric:tabular-nums}
+.macros div.pr b{color:var(--accent)}
+.macros span{font-size:12px;color:var(--muted);font-weight:600}
+.pm{display:block;font-family:var(--mono);font-size:11.5px;color:var(--muted)}
 .seg{display:inline-flex;border:1.5px solid var(--line);border-radius:6px;overflow:hidden}
 .seg button{border:0;background:transparent;padding:6px 12px;font-weight:600;cursor:pointer;font-size:14px}
 .seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
@@ -112,7 +119,7 @@ ol.list{list-style:none;margin:0;padding:0}
     transform:translateY(calc(100% - 64px - env(safe-area-inset-bottom,0px)));transition:transform .25s}
   .plate.open{transform:none}
   .dock{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;background:none;padding:4px 0 10px;cursor:pointer;font-weight:800}
-  .dock .v{font-family:var(--display);font-stretch:75%;font-size:28px;font-weight:900}
+  .dock .dv{font-family:var(--mono);font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
   .plate h2{font-size:26px}
 }
 footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--rule);font-size:13px;color:var(--muted)}
@@ -154,16 +161,14 @@ footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--rule);font-si
         </div>
         <div class="row">
           <span class="lbl">Macros</span>
-          <label class="row" style="gap:6px">carbs
-            <select id="maxC" aria-label="Maximum carbs">
-              <option value="999">any</option><option value="5">under 5 g</option><option value="10">under 10 g</option>
-              <option value="20">under 20 g</option><option value="40">under 40 g</option><option value="60">under 60 g</option>
-            </select></label>
-          <label class="row" style="gap:6px">fat
-            <select id="maxF" aria-label="Maximum fat">
-              <option value="999">any</option><option value="5">under 5 g</option><option value="10">under 10 g</option>
-              <option value="15">under 15 g</option><option value="25">under 25 g</option>
-            </select></label>
+          <span class="range">carbs
+            <select id="minC" aria-label="Minimum carbs"><option value="0">any</option><option value="5">5 g</option><option value="10">10 g</option><option value="20">20 g</option><option value="30">30 g</option><option value="40">40 g</option><option value="60">60 g</option></select>
+            to
+            <select id="maxC" aria-label="Maximum carbs"><option value="999">any</option><option value="5">5 g</option><option value="10">10 g</option><option value="20">20 g</option><option value="30">30 g</option><option value="40">40 g</option><option value="60">60 g</option><option value="80">80 g</option></select></span>
+          <span class="range">fat
+            <select id="minF" aria-label="Minimum fat"><option value="0">any</option><option value="5">5 g</option><option value="10">10 g</option><option value="15">15 g</option><option value="20">20 g</option></select>
+            to
+            <select id="maxF" aria-label="Maximum fat"><option value="999">any</option><option value="5">5 g</option><option value="10">10 g</option><option value="15">15 g</option><option value="25">25 g</option><option value="35">35 g</option></select></span>
           <button class="linkish" id="resetMacros" hidden>Reset</button>
         </div>
         <div class="row">
@@ -181,13 +186,15 @@ footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--rule);font-si
     </main>
 
     <aside class="plate" id="plate" aria-label="Your plate">
-      <button class="dock" id="dock" aria-expanded="false"><span>Your plate</span><span class="v" id="dockV">0 g</span></button>
+      <button class="dock" id="dock" aria-expanded="false"><span>Your plate</span><span class="dv" id="dockV">0 cal · 0g P · 0g C · 0g F</span></button>
       <h2>Your Plate</h2>
       <div class="sub">Tap <b>+</b> on any item. Totals use OSU's listed serving sizes.</div>
-      <div class="big"><span class="k">Protein</span><span class="v" id="tP">0 g</span></div>
-      <div class="line"><b>Calories</b><span id="tCal">0</span></div>
-      <div class="line"><span>Carbs</span><span id="tC">0 g</span></div>
-      <div class="line"><span>Fat</span><span id="tF">0 g</span></div>
+      <div class="macros">
+        <div><b id="tCal">0</b><span>calories</span></div>
+        <div class="pr"><b id="tP">0g</b><span>protein</span></div>
+        <div><b id="tC">0g</b><span>carbs</span></div>
+        <div><b id="tF">0g</b><span>fat</span></div>
+      </div>
       <div class="line"><span>Protein per 100 cal</span><span id="tR">–</span></div>
       <label class="target" for="goal">Goal for this meal <input type="number" id="goal" min="5" max="200" step="5" value="40"> g</label>
       <div class="prog" id="prog"><i id="progBar" style="width:0%"></i></div>
@@ -214,7 +221,7 @@ footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--rule);font-si
   const MEAL_ORDER = {breakfast:0,lunch:1,"lunch-2":1,dinner:2};
   const DH = new Set(["traditions-at-scott","traditions-at-kennedy","traditions-at-morrill"]);
   let D, FOOD, LOCN, MEALN;
-  const st = {date:null, loc:"halls", meal:"all", sort:"ratio", minP:15, maxC:999, maxF:999, diet:new Set(), q:"", shown:40, showBad:false};
+  const st = {date:null, loc:"halls", meal:"all", sort:"ratio", minP:15, minC:0, maxC:999, minF:0, maxF:999, diet:new Set(), q:"", shown:40, showBad:false};
   let plate = store.get("pps-plate", []);
   const goalEl = $("#goal"); goalEl.value = store.get("pps-goal", 40);
 
@@ -250,10 +257,10 @@ footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--rule);font-si
     $("#loc").addEventListener("change",e=>{st.loc=e.target.value;buildMeals();render(true)});
     $("#meal").addEventListener("change",e=>{st.meal=e.target.value;render(true)});
     $("#minP").addEventListener("change",e=>{st.minP=+e.target.value;render(true)});
-    const macroReset=()=>{$("#resetMacros").hidden=st.maxC===999&&st.maxF===999};
-    $("#maxC").addEventListener("change",e=>{st.maxC=+e.target.value;macroReset();render(true)});
-    $("#maxF").addEventListener("change",e=>{st.maxF=+e.target.value;macroReset();render(true)});
-    $("#resetMacros").addEventListener("click",()=>{st.maxC=st.maxF=999;$("#maxC").value=$("#maxF").value="999";macroReset();render(true)});
+    const MAC={minC:0,maxC:999,minF:0,maxF:999};
+    const macroReset=()=>{$("#resetMacros").hidden=Object.keys(MAC).every(k=>st[k]===MAC[k])};
+    Object.keys(MAC).forEach(k=>$("#"+k).addEventListener("change",e=>{st[k]=+e.target.value;macroReset();render(true)}));
+    $("#resetMacros").addEventListener("click",()=>{Object.keys(MAC).forEach(k=>{st[k]=MAC[k];$("#"+k).value=String(MAC[k])});macroReset();render(true)});
     $("#sortRatio").addEventListener("click",()=>setSort("ratio"));
     $("#sortProt").addEventListener("click",()=>setSort("prot"));
     document.querySelectorAll("[data-diet]").forEach(b=>b.addEventListener("click",()=>{
@@ -289,7 +296,8 @@ footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--rule);font-si
       const f=FOOD.get(m[4]); if(!f) continue;
       if(!f.ok){ if(!badSeen.has(f.id)&&f.cal>0){badSeen.add(f.id);bad++} if(!st.showBad||!(f.cal>0)) continue; }
       if(f.p < st.minP) continue;
-      if((f.c||0) >= st.maxC || (f.f||0) >= st.maxF) continue;
+      const fc=f.c||0, ff=f.f||0;
+      if(fc < st.minC || fc > st.maxC || ff < st.minF || ff > st.maxF) continue;
       if(st.diet.size && ![...st.diet].every(t=>f.tags.includes(t))) continue;
       if(st.q && !f.name.toLowerCase().includes(st.q) && !(m[3]||"").toLowerCase().includes(st.q)) continue;
       const key=f.id+"@"+m[0];
@@ -320,7 +328,7 @@ footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--rule);font-si
         </div>
         <button class="add${inPlate.has(r.key)?" on":""}" data-key="${r.key}" aria-label="${inPlate.has(r.key)?"Remove":"Add"} ${esc(f.name)} ${inPlate.has(r.key)?"from":"to"} plate">${inPlate.has(r.key)?"✓":"+"}</button>
       </li>`}).join("");
-    $("#list").innerHTML = list || `<li class="empty">Nothing matches. Try a lower protein minimum, looser carb or fat limits, another meal, or "Everywhere on campus".</li>`;
+    $("#list").innerHTML = list || `<li class="empty">Nothing matches. Try a lower protein minimum, wider carb or fat ranges, another meal, or "Everywhere on campus".</li>`;
     $("#more").hidden = out.length<=st.shown;
     const where = st.loc==="halls"?"the 3 dining halls":st.loc==="all"?"campus":LOCN.get(st.loc);
     $("#count").innerHTML = `<span><b>${out.length}</b> items at ${esc(where)}, ${st.date===today()?"today":dayLabel(st.date)}</span><span>Ranked by ${st.sort==="ratio"?"protein per 100 calories":"grams of protein"}</span>`;
@@ -340,13 +348,13 @@ footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--rule);font-si
   function renderPlate(){
     const s=plate.reduce((a,p)=>({p:a.p+p.p,cal:a.cal+p.cal,c:a.c+p.c,f:a.f+p.f}),{p:0,cal:0,c:0,f:0});
     const goal=Math.max(1,+goalEl.value||40);
-    $("#tP").textContent=fmt(s.p)+" g"; $("#dockV").textContent=fmt(s.p)+" g";
-    $("#tCal").textContent=fmt(s.cal); $("#tC").textContent=fmt(s.c)+" g"; $("#tF").textContent=fmt(s.f)+" g";
+    $("#tP").textContent=fmt(s.p)+"g"; $("#tCal").textContent=Math.round(s.cal); $("#tC").textContent=fmt(s.c)+"g"; $("#tF").textContent=fmt(s.f)+"g";
+    $("#dockV").textContent=`${Math.round(s.cal)} cal · ${fmt(s.p)}g P · ${fmt(s.c)}g C · ${fmt(s.f)}g F`;
     $("#tR").textContent= s.cal>0? fmt(s.p/s.cal*100)+" g" : "–";
     const pct=Math.min(100,s.p/goal*100); $("#progBar").style.width=pct+"%";
     $("#prog").classList.toggle("hit",s.p>=goal);
     $("#status").textContent = !plate.length ? "Add items to start." : s.p>=goal ? `Goal hit: ${fmt(s.p)} g of ${goal} g.` : `${fmt(goal-s.p)} g to go.`;
-    $("#plist").innerHTML=plate.map(p=>`<li><span>${esc(p.name)} <span style="color:var(--muted)">· ${fmt(p.p)} g</span></span><button data-key="${p.key}" aria-label="Remove ${esc(p.name)}">×</button></li>`).join("");
+    $("#plist").innerHTML=plate.map(p=>`<li><span>${esc(p.name)}<span class="pm">${Math.round(p.cal)} cal · ${fmt(p.p)}g P · ${fmt(p.c)}g C · ${fmt(p.f)}g F</span></span><button data-key="${p.key}" aria-label="Remove ${esc(p.name)}">×</button></li>`).join("");
     $("#clear").hidden=!plate.length;
   }
   $("#plist").addEventListener("click",e=>{const b=e.target.closest("button[data-key]");if(b)togglePlate(b.dataset.key)});
