@@ -213,7 +213,7 @@ footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--rule);font-si
         <div class="row">
           <span class="lbl">Protein</span>
           <span class="range">
-            <select id="minP" aria-label="Minimum protein"><option value="0">any</option><option value="10">10 g</option><option value="15" selected>15 g</option><option value="20">20 g</option><option value="30">30 g</option><option value="40">40 g</option></select>
+            <select id="minP" aria-label="Minimum protein"><option value="0" selected>any</option><option value="10">10 g</option><option value="15">15 g</option><option value="20">20 g</option><option value="30">30 g</option><option value="40">40 g</option></select>
             to
             <select id="maxP" aria-label="Maximum protein"><option value="999">any</option><option value="10">10 g</option><option value="20">20 g</option><option value="30">30 g</option><option value="40">40 g</option><option value="60">60 g</option></select></span>
         </div>
@@ -282,7 +282,7 @@ footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--rule);font-si
   const MEAL_ORDER = {breakfast:0,lunch:1,"lunch-2":1,dinner:2};
   const DH = new Set(["traditions-at-scott","traditions-at-kennedy","traditions-at-morrill"]);
   let D, FOOD, LOCN, MEALN;
-  const st = {date:null, loc:"halls", meal:"all", sort:"ratio", minP:15, maxP:999, minC:0, maxC:999, minF:0, maxF:999, diet:new Set(), q:"", shown:40, showBad:false};
+  const st = {date:null, loc:"halls", meal:"all", sort:"ratio", minP:0, maxP:999, minC:0, maxC:999, minF:0, maxF:999, diet:new Set(), q:"", shown:40, showBad:false};
   let plate = store.get("pps-plate", []);
   const goalEl = $("#goal"); goalEl.value = store.get("pps-goal", 40);
 
@@ -330,7 +330,7 @@ footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--rule);font-si
       `<optgroup label="Cafes, markets & restaurants">${others.map(l=>`<option value="${l.slug}">${esc(l.name)}</option>`).join("")}</optgroup>`;
     $("#loc").addEventListener("change",e=>{st.loc=e.target.value;buildMeals();render(true)});
     $("#meal").addEventListener("change",e=>{st.meal=e.target.value;render(true)});
-    const MAC={minP:15,maxP:999,minC:0,maxC:999,minF:0,maxF:999};
+    const MAC={minP:0,maxP:999,minC:0,maxC:999,minF:0,maxF:999};
     const macroReset=()=>{$("#resetMacros").hidden=Object.keys(MAC).every(k=>st[k]===MAC[k])};
     Object.keys(MAC).forEach(k=>$("#"+k).addEventListener("change",e=>{st[k]=+e.target.value;macroReset();render(true)}));
     $("#resetMacros").addEventListener("click",()=>{Object.keys(MAC).forEach(k=>{st[k]=MAC[k];$("#"+k).value=String(MAC[k])});macroReset();render(true)});
@@ -381,6 +381,7 @@ footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--rule);font-si
       const f=FOOD.get(m[4]); if(!f) continue;
       if(!f.ok){ if(!badSeen.has(f.id)&&f.cal>0){badSeen.add(f.id);bad++} if(!st.showBad||!(f.cal>0)) continue; }
       if(f.p < st.minP || f.p > st.maxP) continue;
+      if((SORTS[st.sort]||{}).per && f.cal < 30) continue; // per-calorie rankings skip sauces and tiny items
       const fc=f.c||0, ff=f.f||0;
       if(fc < st.minC || fc > st.maxC || ff < st.minF || ff > st.maxF) continue;
       if(st.diet.size && ![...st.diet].every(t=>f.tags.includes(t))) continue;
@@ -420,7 +421,7 @@ footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--rule);font-si
     $("#list").innerHTML = list || `<li class="empty">Nothing matches. Try wider protein, carb or fat ranges, another meal, or "Everywhere on campus".</li>`;
     $("#more").hidden = out.length<=st.shown;
     const where = st.loc==="halls"?"the 3 dining halls":st.loc==="all"?"campus":LOCN.get(st.loc);
-    $("#count").innerHTML = `<span><b>${out.length}</b> items at ${esc(where)}, ${st.date===today()?"today":dayLabel(st.date)}</span><span>Ranked by ${(SORTS[st.sort]||SORTS.ratio).label}</span>`;
+    $("#count").innerHTML = `<span><b>${out.length}</b> items at ${esc(where)}, ${st.date===today()?"today":dayLabel(st.date)}</span><span>Ranked by ${(SORTS[st.sort]||SORTS.ratio).label}${(SORTS[st.sort]||{}).per?" (items under 30 cal skipped)":""}</span>`;
     const fn=$("#flagNote");
     if(bad){ fn.hidden=false; fn.innerHTML=`${st.showBad?"Showing":"Hiding"} ${bad} item${bad>1?"s":""} whose listed protein, carbs, fat and calories in OSU's data don't add up, so they can't be ranked fairly. <button class="linkish">${st.showBad?"Hide them":"Show them anyway"}</button>`}
     else fn.hidden=true;
